@@ -196,18 +196,18 @@ grade_this_code <- function(
       grade_this({
         # check code for mistakes and store error feedback in .message so it
         # can be found by glue in fail(). Will be NULL if code is correct.
-        .message <- code_feedback()
+        .message <- gradethis::code_feedback()
 
         # call `pass`/`fail` inside `grade_this` to have access to `check_env`
         # but need to use `get()` to avoid using `utils::globalVariables`
         if (is.null(.message)) {
           # no code_feedback() message means the code is correct
           if ("pass" %in% get(".__action")) {
-            pass(get(".__correct"))
+            gradethis::pass(get(".__correct"))
           }
         } else {
           if ("fail" %in% get(".__action")) {
-            fail(get(".__incorrect"), hint = FALSE)
+            gradethis::fail(get(".__incorrect"), hint = FALSE)
           }
         }
 
