@@ -265,3 +265,30 @@ test_that("maybe_code_feedback() always gives feedback in grade_this_code()", {
     "incorrect"
   )
 })
+
+test_that("grade_this_code() works when gradethis is not attached", {
+  # Sever check_env from globalenv() / search() so package:gradethis is not
+  # reachable via the search path, while preserving .envir_result/.envir_solution.
+  ex_pass <- mock_this_exercise("rnorm(10)", "rnorm(10)")
+  rlang::env_poke_parent(ex_pass, baseenv())
+  expect_graded(
+    gradethis::grade_this_code()(ex_pass),
+    is_correct = TRUE
+  )
+
+  ex_fail <- mock_this_exercise("rnorm(10)", "rnorm(100)")
+  rlang::env_poke_parent(ex_fail, baseenv())
+  expect_graded(
+    gradethis::grade_this_code()(ex_fail),
+    is_correct = FALSE,
+    msg = "In `rnorm(10)`, I expected `100` where you wrote `10`."
+  )
+
+  ex_pipe <- mock_this_exercise("1:10 %>% mean()", "1:10 %>% sum()")
+  rlang::env_poke_parent(ex_pipe, baseenv())
+  expect_graded(
+    gradethis::grade_this_code()(ex_pipe),
+    is_correct = FALSE,
+    msg = "I expected you to call `sum()` where you called `mean()`."
+  )
+})
